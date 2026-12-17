@@ -104,7 +104,7 @@ section.cat{padding-top:26px;scroll-margin-top:76px}
 .bar .sum{font-size:14px;line-height:1.3}.bar .sum b{display:block;font-size:20px;color:var(--or)}
 .bar button{background:var(--rd);color:#fff;border:0;border-radius:16px;padding:10px 22px;font-weight:900;min-height:50px;font-size:17px}
 </style>
-<div class="bar" id="bar"><div class="sum"><span id="cnt"></span><b id="tot"></b></div><button id="open" type="button">راجع طلبك ←</button></div>
+<div class="bar" id="bar"><div class="sum"><span id="cnt"></span><b id="tot"></b></div><button id="open" type="button">إكمال الطلب ←</button></div>
 
 <style>
 .sheet{position:fixed;inset:0;z-index:9;background:rgb(0 0 0/.55);display:none;align-items:flex-end;justify-content:center}
@@ -153,7 +153,7 @@ fieldset{border:0;padding:0;margin:14px 0 0}legend{font-weight:900;margin-bottom
   <div class="dz" id="dz">
     <label class="f" style="margin-top:0">المنطقة <span class="req">*</span><select id="ar"></select></label>
     <label class="f" id="otw" hidden>اكتب منطقتك<input id="ot"></label>
-    <label class="f">العنوان بالتفصيل (محلة، زقاق، دار، أقرب نقطة دالة)<input id="adr"></label>
+    <label class="f">العنوان بالتفصيل <small style="color:var(--mute);font-weight:700">(اختياري)</small> – محلة، زقاق، دار، أقرب نقطة دالة<input id="adr"></label>
     <div class="fee" id="fee"></div>
   </div>
   <label class="f">ملاحظات عامة على الطلب<textarea id="nt" rows="2" placeholder="مثلاً: بدون بصل، صوص زيادة"></textarea></label>
@@ -239,7 +239,7 @@ function totals(){let c=0,s=0;for(const k in q){c+=q[k];s+=q[k]*items[k].p}for(c
 const SAU=['مايونيز','كريمي','جبن شيدر','بديز صوص'],SP=1000,SQ={};
 $('sauces').innerHTML=SAU.map((n,i)=>`<div class="srow"><span>${n}</span><div class="qty sq" data-s="${i}"><button class="m" type="button" aria-label="نقّص ${n}">−</button><output>0</output><button class="p" type="button" aria-label="أضف ${n}">+</button></div></div>`).join('');
 $('sauces').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const i=b.parentElement.dataset.s;SQ[i]=Math.max(0,(SQ[i]||0)+(b.classList.contains('p')?1:-1));if(!SQ[i])delete SQ[i];render()});
-function missing(){const m=[];if(!$('nm').value.trim())m.push('الاسم');if($('ph').value.replace(/\D/g,'').length<10)m.push('رقم الهاتف');if(dlv()){if(!area())m.push('المنطقة');else if($('ar').value==='x'&&!$('ot').value.trim())m.push('اسم المنطقة');if(!$('adr').value.trim())m.push('العنوان')}return m}
+function missing(){const m=[];if(!$('nm').value.trim())m.push('الاسم');if($('ph').value.replace(/\D/g,'').length<10)m.push('رقم الهاتف');if(dlv()){if(!area())m.push('المنطقة');else if($('ar').value==='x'&&!$('ot').value.trim())m.push('اسم المنطقة');}return m}
 function msg(){const t=totals();let m='طلب جديد – بديز البلديات 🍔\n\n';
  m+=`👤 الاسم: ${$('nm').value.trim()}\n📞 الهاتف: ${$('ph').value.trim()}\n🧾 طريقة الطلب: ${typ()}\n`;
  if(dlv()&&t.a){m+=`📍 المنطقة: ${t.a.n}\n`;const a=$('adr').value.trim();if(a)m+=`🏠 العنوان: ${a}\n`}
