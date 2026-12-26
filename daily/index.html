@@ -87,6 +87,7 @@ body.locked main{display:none}
  <p class="hint" style="margin-top:10px">اختار المادة واكتب الكمية. المبلغ ينحسب لوحده حسب سعر بديز.</p>
  <div class="row bz hd"><span>ت</span><span>المادة</span><span>الكمية</span></div>
  <div id="bzs"></div>
+ <button class="add" type="button" onclick="addBz()">+ إضافة مادة</button>
  <h3 style="color:var(--red);font-size:15px;margin:14px 0 6px">صمون بديز</h3>
  <div class="grid2">
   <div><label>صمون بطاطة (عدد الكراتين)</label><input id="br_potato" inputmode="decimal" placeholder="0"></div>
@@ -154,7 +155,7 @@ body.locked main{display:none}
 // ====== الإعدادات ======
 const ENDPOINT = "https://script.google.com/macros/s/AKfycbwEjhwjBPAOrkMa8A_SvrKcJwN6hKJfqiVMM3pMNWa4qjn83F1JgaVcRsu6vjMkZj-p/exec";   // رابط سكربت كوكل (Web app /exec) لماستر بديز
 const KEY = "buddiesDaily1";
-const VER = "2026-12-26h";
+const VER = "2026-12-26i";
 // =======================
 const $=id=>document.getElementById(id);
 const q=s=>document.querySelector(s);
@@ -162,11 +163,12 @@ const DAYS=["الأحد","الاثنين","الثلاثاء","الأربعاء",
 const fmt=n=>Math.round(n).toLocaleString('en-US');
 const val=s=>{s=(s||'').toString().replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[,،\s]/g,'');const v=parseFloat(s);return isNaN(v)?0:v};
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let bCount=0,wCount=0;const BZN=10;
+let bCount=0,wCount=0,zCount=0;
 let ITEMS=[],NAMES=[],BREAD={};
 try{BREAD=JSON.parse(localStorage.getItem(KEY+'_bread')||'{}');ITEMS=JSON.parse(localStorage.getItem(KEY+'_items')||'[]');NAMES=JSON.parse(localStorage.getItem(KEY+'_names')||'[]')}catch(e){}
 
 function buyRow(i){return `<div class="row buy"><span class="num">${i}</span><input data-b="m${i}" placeholder="المادة"><input data-b="q${i}" placeholder="الكمية"><input data-b="a${i}" placeholder="المبلغ" inputmode="decimal"><input data-b="n${i}" placeholder="ملاحظة"></div>`}
+function addBz(){zCount++;$('bzs').insertAdjacentHTML('beforeend',bzRow(zCount));bind();save()}
 function addBuy(){bCount++;$('buys').insertAdjacentHTML('beforeend',buyRow(bCount));bind();save()}
 function itemOpts(cur){const l=ITEMS.map(x=>x.name);if(cur&&!l.includes(cur))l.push(cur);return '<option value="">— اختار المادة —</option>'+l.map(n=>`<option${n===cur?' selected':''}>${esc(n)}</option>`).join('')}
 function bzRow(i){return `<div class="row bz"><span class="num">${i}</span><select data-z="m${i}">${itemOpts('')}</select><input data-z="q${i}" placeholder="الكمية" inputmode="decimal"></div>`}
@@ -176,7 +178,7 @@ function addWorker(){wCount++;$('workers').insertAdjacentHTML('beforeend',worker
 function price(n){const x=ITEMS.find(i=>i.name===n);return x?x.price:0}
 function buys(){let t=0;for(let i=1;i<=bCount;i++)t+=val(q(`[data-b="a${i}"]`).value);return t}
 function advs(){let t=0;for(let i=1;i<=wCount;i++)if(q(`[data-w="type${i}"]`).value==='سلفة')t+=val(q(`[data-w="amt${i}"]`).value);return t}
-function bzList(){const o=[];for(let i=1;i<=BZN;i++){const n=q(`[data-z="m${i}"]`).value,k=val(q(`[data-z="q${i}"]`).value);if(n&&k)o.push({name:n,qty:k})}return o}
+function bzList(){const o=[];for(let i=1;i<=zCount;i++){const n=q(`[data-z="m${i}"]`).value,k=val(q(`[data-z="q${i}"]`).value);if(n&&k)o.push({name:n,qty:k})}return o}
 function breadQ(){return {potato:val($('br_potato').value),mini:val($('br_mini').value)}}
 function breadTotal(){const q=breadQ();return Object.keys(q).reduce((t,k)=>t+(BREAD[k]?Math.round(q[k]*BREAD[k].per*BREAD[k].price):0),0)}
 function bzTotal(){return bzList().reduce((t,x)=>t+Math.round(x.qty*price(x.name)),0)+breadTotal()}
@@ -187,10 +189,10 @@ function defaultDate(){const d=new Date();if(d.getHours()<6)d.setDate(d.getDate(
 function setDay(){const d=$('date').value;$('dateTxt').value=dmy(d);$('day').value=d?DAYS[new Date(d+'T12:00:00').getDay()]:''}
 function allFields(){return [...document.querySelectorAll('main input:not([readonly]),main select,main textarea')]}
 function fkey(e){return e.id||(e.dataset.b&&'b'+e.dataset.b)||(e.dataset.z&&'z'+e.dataset.z)||(e.dataset.w&&'w'+e.dataset.w)}
-function save(){const o={wCount,bCount};allFields().forEach(e=>{const k=fkey(e);if(k&&e.type!=='hidden'&&k!=='pin')o[k]=e.value});try{localStorage.setItem(KEY,JSON.stringify(o))}catch(e){}}
+function save(){const o={wCount,bCount,zCount};allFields().forEach(e=>{const k=fkey(e);if(k&&e.type!=='hidden'&&k!=='pin')o[k]=e.value});try{localStorage.setItem(KEY,JSON.stringify(o))}catch(e){}}
 function load(){let o={};try{o=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){}
  const nb=Math.max(o.bCount||0,10);for(let i=0;i<nb;i++){bCount++;$('buys').insertAdjacentHTML('beforeend',buyRow(bCount))}
- let h='';for(let i=1;i<=BZN;i++)h+=bzRow(i);$('bzs').innerHTML=h;
+ const nz=Math.max(o.zCount||0,10);let h='';for(let i=1;i<=nz;i++)h+=bzRow(i);zCount=nz;$('bzs').innerHTML=h;
  const nw=Math.max(o.wCount||0,3);for(let i=0;i<nw;i++){wCount++;$('workers').insertAdjacentHTML('beforeend',workerRow(wCount))}
  Object.keys(o).forEach(k=>{if(/^wname\d+$/.test(k)&&o[k]){const e=q(`[data-w="${k.slice(1)}"]`);if(e)e.innerHTML=nameOpts(o[k])}if(/^zm\d+$/.test(k)&&o[k]){const e=q(`[data-z="${k.slice(1)}"]`);if(e)e.innerHTML=itemOpts(o[k])}});
  allFields().forEach(e=>{const k=fkey(e);if(k&&k!=='pin'&&o[k]!==undefined&&e.type!=='hidden')e.value=o[k]});
