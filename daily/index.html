@@ -101,12 +101,16 @@ body.locked main{display:none}
 </section>
 
 <section class="card">
- <h2><span class="n">4</span>المصروفات والدفعات</h2>
- <div class="grid3">
+ <h2><span class="n">4</span>المصروفات</h2>
+ <div class="grid2">
   <div><label>مواد بديز (الفرع الرئيسي) · تلقائي</label><input id="e_bz" readonly class="auto" tabindex="-1" placeholder="0"></div>
+  <div><label>مسواك خارجي</label><input id="e_miswak" inputmode="decimal"></div>
+ </div>
+ <h2 style="margin-top:16px"><span class="n">↗</span>خارجيات (تتسدد لاحقاً)</h2>
+ <p class="hint">هذني ما يدخلن بحسابات اليوم، بس ينسجلن حتى يتسددن بعدين.</p>
+ <div class="grid2">
   <div><label>الأفران</label><input id="e_ovens" inputmode="decimal"></div>
   <div><label>المصدر</label><input id="e_source" inputmode="decimal"></div>
-  <div><label>مسواك خارجي</label><input id="e_miswak" inputmode="decimal"></div>
   <div><label>درة كربلاء</label><input id="e_durra" inputmode="decimal"></div>
   <div><label>تجهيزات الشيف</label><input id="e_chef" inputmode="decimal"></div>
  </div>
@@ -141,7 +145,7 @@ body.locked main{display:none}
 // ====== الإعدادات ======
 const ENDPOINT = "";   // رابط سكربت كوكل (Web app /exec) لماستر بديز
 const KEY = "buddiesDaily1";
-const VER = "2026-12-26b";
+const VER = "2026-12-26c";
 // =======================
 const $=id=>document.getElementById(id);
 const q=s=>document.querySelector(s);
