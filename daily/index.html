@@ -25,7 +25,7 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--or);border-color
 .grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
 .row{display:grid;gap:6px;align-items:center;padding:6px 0;border-bottom:1px dashed var(--line)}
 .row:last-child{border-bottom:0}
-.buy{grid-template-columns:26px 1.6fr .8fr 1fr 1fr}
+.buy{grid-template-columns:26px 1.5fr .8fr 1fr 1.3fr}
 .bz{grid-template-columns:26px 2fr 1fr}
 .wk{grid-template-columns:1.3fr 1fr .9fr 1.3fr}
 .buy input,.bz input,.bz select,.wk input,.wk select{padding:8px 6px;font-size:14px}
@@ -57,7 +57,7 @@ body.locked main{display:none}
 .toast.on{opacity:1}
 .err{outline:2px solid #d33 !important}
 .big input{font-size:19px;border:2px solid var(--or)}
-@media(max-width:480px){main{padding:8px}.card{padding:10px}.grid3{grid-template-columns:1fr 1fr}.buy{grid-template-columns:22px 1.4fr .7fr .9fr .9fr;gap:4px}.wk{grid-template-columns:1.15fr .95fr .8fr 1.1fr;gap:4px}.buy input,.wk input,.wk select,.bz input,.bz select{padding:8px 4px;font-size:13px}}
+@media(max-width:480px){main{padding:8px}.card{padding:10px}.grid3{grid-template-columns:1fr 1fr}.buy{grid-template-columns:22px 1.35fr .75fr .95fr 1.1fr;gap:4px}.wk{grid-template-columns:1.15fr .95fr .8fr 1.1fr;gap:4px}.buy input,.wk input,.wk select,.bz input,.bz select{padding:8px 4px;font-size:13px}}
 </style></head><body>
 <header><img src="icon-192.png" alt="Buddies"><h1>حسابات بديز البلديات</h1></header>
 <main>
@@ -74,20 +74,20 @@ body.locked main{display:none}
 </section>
 
 <section class="card">
- <h2><span class="n">1</span>تفاصيل المشتريات</h2>
- <p class="hint">اكتب المادة والكمية والسعر، والمبلغ ينحسب لوحده.</p>
- <div class="row buy hd"><span>ت</span><span>المادة</span><span>الكمية</span><span>السعر</span><span>المبلغ</span></div>
+ <h2><span class="n">1</span>المشتريات اليومية</h2>
+ <p class="hint">إذا كتبت مادة لازم تكتب مبلغها. مجموع السحوبات = المشتريات + سلف العمال (ينحسب لوحده).</p>
+ <div class="row buy hd"><span>ت</span><span>المادة</span><span>الكمية</span><span>المبلغ</span><span>الملاحظات</span></div>
  <div id="buys"></div>
  <button class="add" type="button" onclick="addBuy()">+ إضافة سطر</button>
  <div class="total"><span>مجموع المشتريات</span><b id="buyTotal">0</b></div>
 </section>
 
 <details class="card" id="bzBox">
- <summary><span class="n">2</span>سحوبات مواد بديز</summary>
+ <summary><span class="n">2</span>مواد بديز من الفرع الرئيسي</summary>
  <p class="hint" style="margin-top:10px">اختار المادة واكتب الكمية. المبلغ ينحسب لوحده حسب سعر بديز.</p>
  <div class="row bz hd"><span>ت</span><span>المادة</span><span>الكمية</span></div>
  <div id="bzs"></div>
- <div class="total"><span>مجموع سحوبات بديز</span><b id="bzTotal">0</b></div>
+ <div class="total"><span>مجموع مواد بديز</span><b id="bzTotal">0</b></div>
 </details>
 
 <section class="card">
@@ -96,12 +96,14 @@ body.locked main{display:none}
  <div class="row wk hd"><span>اسم العامل</span><span>النوع</span><span>المبلغ / الأيام</span><span>السبب</span></div>
  <div id="workers"></div>
  <button class="add" type="button" onclick="addWorker()">+ إضافة عامل</button>
+ <div class="total"><span>سلف العمال</span><b id="advTotal">0</b></div>
+ <div class="total" style="background:var(--or);color:#2a0f08"><span>مجموع السحوبات (مشتريات + سلف)</span><b id="wdTotal" style="color:#2a0f08">0</b></div>
 </section>
 
 <section class="card">
  <h2><span class="n">4</span>المصروفات والدفعات</h2>
  <div class="grid3">
-  <div><label>بديز (مجموع السحوبات) · تلقائي</label><input id="e_bz" readonly class="auto" tabindex="-1" placeholder="0"></div>
+  <div><label>مواد بديز (الفرع الرئيسي) · تلقائي</label><input id="e_bz" readonly class="auto" tabindex="-1" placeholder="0"></div>
   <div><label>الأفران</label><input id="e_ovens" inputmode="decimal"></div>
   <div><label>المصدر</label><input id="e_source" inputmode="decimal"></div>
   <div><label>مسواك خارجي</label><input id="e_miswak" inputmode="decimal"></div>
@@ -113,6 +115,7 @@ body.locked main{display:none}
 
 <section class="card">
  <h2><span class="n">5</span>المبيعات: التطبيقات والإجمالي والكاش</h2>
+ <p class="hint">التطبيقات مبيعات بالآجل: اكتب مبلغ كل تطبيق لهذا اليوم.</p>
  <div class="grid2">
   <div><label>Toters</label><input id="a_toters" inputmode="decimal"></div>
   <div><label>Talabat</label><input id="a_talabat" inputmode="decimal"></div>
@@ -138,7 +141,7 @@ body.locked main{display:none}
 // ====== الإعدادات ======
 const ENDPOINT = "";   // رابط سكربت كوكل (Web app /exec) لماستر بديز
 const KEY = "buddiesDaily1";
-const VER = "2026-12-26a";
+const VER = "2026-12-26b";
 // =======================
 const $=id=>document.getElementById(id);
 const q=s=>document.querySelector(s);
@@ -150,7 +153,7 @@ let bCount=0,wCount=0;const BZN=10;
 let ITEMS=[],NAMES=[];
 try{ITEMS=JSON.parse(localStorage.getItem(KEY+'_items')||'[]');NAMES=JSON.parse(localStorage.getItem(KEY+'_names')||'[]')}catch(e){}
 
-function buyRow(i){return `<div class="row buy"><span class="num">${i}</span><input data-b="m${i}" placeholder="المادة"><input data-b="q${i}" placeholder="الكمية" inputmode="decimal"><input data-b="p${i}" placeholder="السعر" inputmode="decimal"><input data-b="a${i}" readonly class="auto" tabindex="-1" placeholder="0"></div>`}
+function buyRow(i){return `<div class="row buy"><span class="num">${i}</span><input data-b="m${i}" placeholder="المادة"><input data-b="q${i}" placeholder="الكمية"><input data-b="a${i}" placeholder="المبلغ" inputmode="decimal"><input data-b="n${i}" placeholder="ملاحظة"></div>`}
 function addBuy(){bCount++;$('buys').insertAdjacentHTML('beforeend',buyRow(bCount));bind();save()}
 function itemOpts(cur){const l=ITEMS.map(x=>x.name);if(cur&&!l.includes(cur))l.push(cur);return '<option value="">— اختار المادة —</option>'+l.map(n=>`<option${n===cur?' selected':''}>${esc(n)}</option>`).join('')}
 function bzRow(i){return `<div class="row bz"><span class="num">${i}</span><select data-z="m${i}">${itemOpts('')}</select><input data-z="q${i}" placeholder="الكمية" inputmode="decimal"></div>`}
@@ -158,10 +161,11 @@ function nameOpts(cur){const l=NAMES.slice();if(cur&&!l.includes(cur))l.push(cur
 function workerRow(i){return `<div class="row wk"><select data-w="name${i}">${nameOpts('')}</select><select data-w="type${i}"><option value="">النوع</option><option>سلفة</option><option>غياب</option><option>خصم</option></select><input data-w="amt${i}" placeholder="المبلغ" inputmode="decimal"><input data-w="note${i}" placeholder="السبب"></div>`}
 function addWorker(){wCount++;$('workers').insertAdjacentHTML('beforeend',workerRow(wCount));bind();save()}
 function price(n){const x=ITEMS.find(i=>i.name===n);return x?x.price:0}
-function buys(){let t=0;for(let i=1;i<=bCount;i++){const a=Math.round(val(q(`[data-b="q${i}"]`).value)*val(q(`[data-b="p${i}"]`).value));q(`[data-b="a${i}"]`).value=a?fmt(a):'';t+=a}return t}
+function buys(){let t=0;for(let i=1;i<=bCount;i++)t+=val(q(`[data-b="a${i}"]`).value);return t}
+function advs(){let t=0;for(let i=1;i<=wCount;i++)if(q(`[data-w="type${i}"]`).value==='سلفة')t+=val(q(`[data-w="amt${i}"]`).value);return t}
 function bzList(){const o=[];for(let i=1;i<=BZN;i++){const n=q(`[data-z="m${i}"]`).value,k=val(q(`[data-z="q${i}"]`).value);if(n&&k)o.push({name:n,qty:k})}return o}
 function bzTotal(){return bzList().reduce((t,x)=>t+Math.round(x.qty*price(x.name)),0)}
-function calc(){const b=buys(),z=bzTotal();$('buyTotal').textContent=fmt(b);$('bzTotal').textContent=fmt(z);$('e_bz').value=z?fmt(z):''}
+function calc(){const b=buys(),z=bzTotal(),a=advs();$('buyTotal').textContent=fmt(b);$('advTotal').textContent=fmt(a);$('wdTotal').textContent=fmt(b+a);$('bzTotal').textContent=fmt(z);$('e_bz').value=z?fmt(z):''}
 function absenceUI(){for(let i=1;i<=wCount;i++){const ty=q(`[data-w="type${i}"]`),am=q(`[data-w="amt${i}"]`);if(ty.value==='غياب'){am.placeholder='عدد الأيام';am.inputMode='numeric'}else{am.placeholder='المبلغ';am.inputMode='decimal'}}}
 function dmy(d){if(!d)return '';const [y,m,dd]=d.split('-');return `${dd}/${m}/${y}`}
 function defaultDate(){const d=new Date();if(d.getHours()<6)d.setDate(d.getDate()-1);const p=n=>String(n).padStart(2,'0');return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())}
@@ -180,12 +184,12 @@ function load(){let o={};try{o=JSON.parse(localStorage.getItem(KEY)||'{}')}catch
 function bind(){allFields().forEach(e=>{if(e._b)return;e._b=1;e.addEventListener('input',()=>{e.classList.remove('err');calc();save()});e.addEventListener('change',()=>{if(e.id==='date'){setDay();$('dateTxt').classList.remove('err');loadConfig()}absenceUI();calc();save()})})}
 function check(){if(!$('date').value){$('dateTxt').classList.add('err');toast('اختار التأريخ');scrollTo({top:0,behavior:'smooth'});return false}
  if(!$('who').value.trim()){$('who').classList.add('err');toast('اكتب اسم الكاشير');$('who').focus();return false}
- for(let i=1;i<=bCount;i++){const m=q(`[data-b="m${i}"]`).value.trim(),k=q(`[data-b="q${i}"]`),p=q(`[data-b="p${i}"]`);if(m&&(!val(k.value)||!val(p.value))){const e=!val(k.value)?k:p;e.classList.add('err');e.scrollIntoView({block:'center',behavior:'smooth'});toast(`اكتب الكمية والسعر للمادة رقم ${i} (${m})`);return false}}
+ for(let i=1;i<=bCount;i++){const m=q(`[data-b="m${i}"]`).value.trim(),a=q(`[data-b="a${i}"]`);if(m&&!val(a.value)){a.classList.add('err');a.scrollIntoView({block:'center',behavior:'smooth'});a.focus();toast(`اكتب المبلغ للمادة رقم ${i} (${m})`);return false}}
  for(let i=1;i<=wCount;i++){const nm=q(`[data-w="name${i}"]`).value,ty=q(`[data-w="type${i}"]`),am=q(`[data-w="amt${i}"]`);if(nm&&(!ty.value||!val(am.value))){const e=!ty.value?ty:am;e.classList.add('err');e.scrollIntoView({block:'center',behavior:'smooth'});toast('كمّل نوع ومبلغ العامل '+nm);return false}}
  for(const id of ['c_gross','c_cash'])if(!$(id).value.trim()){$(id).classList.add('err');$(id).scrollIntoView({block:'center',behavior:'smooth'});toast('اكتب المبيعات الإجمالية والكاش');return false}
  return true}
 function payload(){
- const P=[];for(let i=1;i<=bCount;i++){const m=q(`[data-b="m${i}"]`).value.trim(),k=q(`[data-b="q${i}"]`).value,p=q(`[data-b="p${i}"]`).value;if(m||val(k)||val(p))P.push({item:m,qty:val(k),price:val(p)})}
+ const P=[];for(let i=1;i<=bCount;i++){const m=q(`[data-b="m${i}"]`).value.trim(),k=q(`[data-b="q${i}"]`).value.trim(),a=q(`[data-b="a${i}"]`).value,n=q(`[data-b="n${i}"]`).value.trim();if(m||val(a)||k||n)P.push({item:m,qty:k,amount:val(a),note:n})}
  const W=[];for(let i=1;i<=wCount;i++){const nm=q(`[data-w="name${i}"]`).value.trim(),ty=q(`[data-w="type${i}"]`).value,am=q(`[data-w="amt${i}"]`).value,no=q(`[data-w="note${i}"]`).value.trim();if(nm&&ty&&val(am))W.push({name:nm,type:ty,amount:val(am),note:no})}
  const g=id=>val($(id).value);
  return {pin:$('pin').value.trim(),dev:DEV,date:$('date').value,day:$('day').value,who:$('who').value.trim(),note:$('note').value.trim(),purchases:P,bz:bzList(),workers:W,
@@ -214,7 +218,7 @@ function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');setTi
 load();bind();setDay();absenceUI();calc();showSent();
 // فارزة لكل ألف بحقول المبالغ
 function isMoney(e){if(!e||e.tagName!=='INPUT'||e.readOnly)return false;if(/^(e_|a_|c_)/.test(e.id))return true;const d=e.dataset;
- if(d.b&&/^p\d+$/.test(d.b))return true;if(d.w&&/^amt\d+$/.test(d.w)){const ty=q(`[data-w="type${d.w.slice(3)}"]`);return !(ty&&ty.value==='غياب')}return false}
+ if(d.b&&/^a\d+$/.test(d.b))return true;if(d.w&&/^amt\d+$/.test(d.w)){const ty=q(`[data-w="type${d.w.slice(3)}"]`);return !(ty&&ty.value==='غياب')}return false}
 function fmtMoney(e){let v=e.value.replace(/[٠-٩]/g,c=>'٠١٢٣٤٥٦٧٨٩'.indexOf(c));if(!/^[\d,.\s]*$/.test(v))return;v=v.replace(/[,\s]/g,'');if(!v){e.value='';return}
  const [a,b]=v.split('.');const f=a.replace(/^0+(?=\d)/,'').replace(/\B(?=(\d{3})+(?!\d))/g,',')+(b!==undefined?'.'+b:'');if(f!==e.value){e.value=f;try{e.setSelectionRange(f.length,f.length)}catch(x){}}}
 document.addEventListener('input',ev=>{if(isMoney(ev.target)){fmtMoney(ev.target);save()}});
