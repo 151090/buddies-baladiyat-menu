@@ -106,19 +106,18 @@ body.locked main{display:none}
 </section>
 
 <section class="card">
- <h2><span class="n">4</span>المصروفات</h2>
+ <h2><span class="n">4</span>المستحقات الخارجية</h2>
  <div class="grid2">
-  <div><label>مواد بديز مع الصمون · تلقائي</label><input id="e_bz" readonly class="auto" tabindex="-1" placeholder="0"></div>
+  <div><label>مواد بديز · تلقائي</label><input id="e_bz" readonly class="auto" tabindex="-1" placeholder="0"></div>
+  <div><label>صمون بديز · تلقائي</label><input id="e_bread" readonly class="auto" tabindex="-1" placeholder="0"></div>
  </div>
- <h2 style="margin-top:16px"><span class="n">↗</span>خارجيات (تتسدد لاحقاً)</h2>
- <p class="hint">هذني ما يدخلن بحسابات اليوم، بس ينسجلن حتى يتسددن بعدين.</p>
+ <p class="hint" style="margin-top:12px">الأفران والمصدر ودرة كربلاء وتجهيزات الشيف ينسجلن حتى يتسددن بعدين.</p>
  <div class="grid2">
   <div><label>الأفران</label><input id="e_ovens" inputmode="decimal"></div>
   <div><label>المصدر</label><input id="e_source" inputmode="decimal"></div>
   <div><label>درة كربلاء</label><input id="e_durra" inputmode="decimal"></div>
   <div><label>تجهيزات الشيف</label><input id="e_chef" inputmode="decimal"></div>
  </div>
- <label style="margin-top:12px">ملاحظات</label><textarea id="note" rows="2" placeholder="أي شي صار اليوم"></textarea>
 </section>
 
 <section class="card">
@@ -130,12 +129,17 @@ body.locked main{display:none}
   <div><label>Bly</label><input id="a_bly" inputmode="decimal"></div>
   <div><label>طلباتي</label><input id="a_talabati" inputmode="decimal"></div>
  </div>
+ <div class="grid2" style="margin-top:12px"><div><label>الملغي (إن وجد)</label><input id="c_void" inputmode="decimal"></div></div>
  <div class="grid3 big" style="margin-top:12px">
   <div><label>المبيعات الإجمالية (gross) <b style="color:#c33">*</b></label><input id="c_gross" inputmode="decimal"></div>
   <div><label>الخصومات الكلية</label><input id="c_dis" inputmode="decimal"></div>
   <div><label>الكاش بالدرج <b style="color:#c33">*</b></label><input id="c_cash" inputmode="decimal"></div>
  </div>
- <div class="grid2" style="margin-top:12px"><div><label>الملغي (إن وجد)</label><input id="c_void" inputmode="decimal"></div></div>
+</section>
+
+<section class="card">
+ <h2><span class="n">6</span>ملاحظات</h2>
+ <textarea id="note" rows="3" placeholder="أي شي صار اليوم"></textarea>
 </section>
 
 <input id="pin" type="hidden">
@@ -150,7 +154,7 @@ body.locked main{display:none}
 // ====== الإعدادات ======
 const ENDPOINT = "https://script.google.com/macros/s/AKfycbwEjhwjBPAOrkMa8A_SvrKcJwN6hKJfqiVMM3pMNWa4qjn83F1JgaVcRsu6vjMkZj-p/exec";   // رابط سكربت كوكل (Web app /exec) لماستر بديز
 const KEY = "buddiesDaily1";
-const VER = "2026-12-26f";
+const VER = "2026-12-26g";
 // =======================
 const $=id=>document.getElementById(id);
 const q=s=>document.querySelector(s);
@@ -176,7 +180,7 @@ function bzList(){const o=[];for(let i=1;i<=BZN;i++){const n=q(`[data-z="m${i}"]
 function breadQ(){return {potato:val($('br_potato').value),mini:val($('br_mini').value)}}
 function breadTotal(){const q=breadQ();return Object.keys(q).reduce((t,k)=>t+(BREAD[k]?Math.round(q[k]*BREAD[k].per*BREAD[k].price):0),0)}
 function bzTotal(){return bzList().reduce((t,x)=>t+Math.round(x.qty*price(x.name)),0)+breadTotal()}
-function calc(){const b=buys(),z=bzTotal(),a=advs();$('buyTotal').textContent=fmt(b);$('advTotal').textContent=fmt(a);$('wdTotal').textContent=fmt(b+a);$('bzTotal').textContent=fmt(z);$('e_bz').value=z?fmt(z):''}
+function calc(){const b=buys(),z=bzTotal(),a=advs();$('buyTotal').textContent=fmt(b);$('advTotal').textContent=fmt(a);$('wdTotal').textContent=fmt(b+a);$('bzTotal').textContent=fmt(z);{const br=breadTotal(),m=z-br;$('e_bz').value=m?fmt(m):'';$('e_bread').value=br?fmt(br):''}}
 function absenceUI(){for(let i=1;i<=wCount;i++){const ty=q(`[data-w="type${i}"]`),am=q(`[data-w="amt${i}"]`);if(ty.value==='غياب'){am.placeholder='عدد الأيام';am.inputMode='numeric'}else{am.placeholder='المبلغ';am.inputMode='decimal'}}}
 function dmy(d){if(!d)return '';const [y,m,dd]=d.split('-');return `${dd}/${m}/${y}`}
 function defaultDate(){const d=new Date();if(d.getHours()<6)d.setDate(d.getDate()-1);const p=n=>String(n).padStart(2,'0');return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())}
