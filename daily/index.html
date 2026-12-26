@@ -131,7 +131,7 @@ body.locked main{display:none}
  </div>
  <div class="grid2" style="margin-top:12px"><div><label>الملغي (إن وجد)</label><input id="c_void" inputmode="decimal"></div></div>
  <div class="grid3 big" style="margin-top:12px">
-  <div><label>المبيعات الإجمالية (gross) <b style="color:#c33">*</b></label><input id="c_gross" inputmode="decimal"></div>
+  <div><label>نت كروس (المبيعات بعد الخصومات) <b style="color:#c33">*</b></label><input id="c_gross" inputmode="decimal"></div>
   <div><label>الخصومات الكلية</label><input id="c_dis" inputmode="decimal"></div>
   <div><label>الكاش بالدرج <b style="color:#c33">*</b></label><input id="c_cash" inputmode="decimal"></div>
  </div>
@@ -154,7 +154,7 @@ body.locked main{display:none}
 // ====== الإعدادات ======
 const ENDPOINT = "https://script.google.com/macros/s/AKfycbwEjhwjBPAOrkMa8A_SvrKcJwN6hKJfqiVMM3pMNWa4qjn83F1JgaVcRsu6vjMkZj-p/exec";   // رابط سكربت كوكل (Web app /exec) لماستر بديز
 const KEY = "buddiesDaily1";
-const VER = "2026-12-26g";
+const VER = "2026-12-26h";
 // =======================
 const $=id=>document.getElementById(id);
 const q=s=>document.querySelector(s);
@@ -200,7 +200,7 @@ function bind(){allFields().forEach(e=>{if(e._b)return;e._b=1;e.addEventListener
 function check(){if(!$('date').value){$('dateTxt').classList.add('err');toast('اختار التأريخ');scrollTo({top:0,behavior:'smooth'});return false}
  for(let i=1;i<=bCount;i++){const m=q(`[data-b="m${i}"]`).value.trim(),a=q(`[data-b="a${i}"]`);if(m&&!val(a.value)){a.classList.add('err');a.scrollIntoView({block:'center',behavior:'smooth'});a.focus();toast(`اكتب المبلغ للمادة رقم ${i} (${m})`);return false}}
  for(let i=1;i<=wCount;i++){const nm=q(`[data-w="name${i}"]`).value,ty=q(`[data-w="type${i}"]`),am=q(`[data-w="amt${i}"]`);if(nm&&(!ty.value||!val(am.value))){const e=!ty.value?ty:am;e.classList.add('err');e.scrollIntoView({block:'center',behavior:'smooth'});toast('كمّل نوع ومبلغ العامل '+nm);return false}}
- for(const id of ['c_gross','c_cash'])if(!$(id).value.trim()){$(id).classList.add('err');$(id).scrollIntoView({block:'center',behavior:'smooth'});toast('اكتب المبيعات الإجمالية والكاش');return false}
+ for(const id of ['c_gross','c_cash'])if(!$(id).value.trim()){$(id).classList.add('err');$(id).scrollIntoView({block:'center',behavior:'smooth'});toast('اكتب النت كروس والكاش');return false}
  return true}
 function payload(){
  const P=[];for(let i=1;i<=bCount;i++){const m=q(`[data-b="m${i}"]`).value.trim(),k=q(`[data-b="q${i}"]`).value.trim(),a=q(`[data-b="a${i}"]`).value,n=q(`[data-b="n${i}"]`).value.trim();if(m||val(a)||k||n)P.push({item:m,qty:k,amount:val(a),note:n})}
